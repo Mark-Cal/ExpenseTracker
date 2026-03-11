@@ -27,8 +27,8 @@ interface Transaction {
 
 const DENOMINATIONS: Denomination[] = [
   { id: "25pt", value: 0.25, label: "25 Pt", type: "coin", image: "https://i.ucoin.net/coin/29/432/29432177-2/egypt-25-piastres-2011.jpg" },
-  { id: "50pt", value: 0.5, label: "50 Pt", type: "coin", image: "https://i.ucoin.net/coin/29/435/29432178-2/egypt-50-piastres-2011.jpg" },
-  { id: "1egp-coin", value: 1, label: "1 EGP", type: "coin", image: "https://i.ucoin.net/coin/29/437/29432179-2/egypt-100-piastres-2011.jpg" },
+  { id: "50pt", value: 0.5, label: "50 Pt", type: "coin", image: "https://upload.wikimedia.org/wikipedia/commons/6/62/50_Egyptian_piastres_reverse.jpg" },
+  { id: "1egp-coin", value: 1, label: "1 EGP", type: "coin", image: "https://upload.wikimedia.org/wikipedia/commons/7/7a/100_EPT_reverse.JPG" },
   { id: "1egp-paper", value: 1, label: "1 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/1_Egyptian_Pound_Backside.jpg/1280px-1_Egyptian_Pound_Backside.jpg" },
   { id: "5egp", value: 5, label: "5 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/5_EGP_reverse_2011-5-19.jpg/500px-5_EGP_reverse_2011-5-19.jpg" },
   { id: "10egp", value: 10, label: "10 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/10_EGP_2022_Polymer_-_observe.jpg/500px-10_EGP_2022_Polymer_-_observe.jpg" },
