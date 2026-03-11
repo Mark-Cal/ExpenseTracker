@@ -23,6 +23,7 @@ This is a fully functional Expense Tracker application with wallet management fo
 - [x] **Clear All Data** - Button to reset wallet and transactions
 - [x] **Fix Currency Display** - Fixed 50 Pt and 100 Pt not showing by using unique IDs instead of value-based lookup
 - [x] **Update Currency Images** - Updated to use Wikimedia URLs for 50 Pt and 1 EGP coin
+- [x] **Replace Images with Emojis** - 💵 for paper money, 💎 for coins
 
 ## Current Structure
 
