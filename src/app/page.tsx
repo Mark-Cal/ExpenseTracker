@@ -319,6 +319,11 @@ export default function ExpenseTracker() {
     return DENOMINATIONS.find((d) => d.value === value);
   };
 
+  // Sort transactions by date descending (most recent first)
+  const sortedTransactions = [...transactions].sort(
+    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+  );
+
   // Format currency
   const formatCurrency = (amount: number) => {
     return amount.toFixed(2) + " EGP";
@@ -650,63 +655,6 @@ export default function ExpenseTracker() {
               </div>
             </div>
 
-            {/* Recent Transactions Preview */}
-            <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/10">
-              <h2 className="text-xl font-bold text-white mb-6">📋 Recent Transactions</h2>
-              
-              {transactions.length === 0 ? (
-                <div className="text-center py-12">
-                  <span className="text-6xl mb-4 block">📭</span>
-                  <p className="text-white/60">No transactions yet</p>
-                  <p className="text-white/40 text-sm">Add your first expense!</p>
-                </div>
-              ) : (
-                <div className="space-y-3 max-h-[500px] overflow-y-auto pr-2">
-                  {transactions.slice(0, 10).map((transaction) => (
-                    <div
-                      key={transaction.id}
-                      className="bg-white/5 rounded-xl p-4 border border-white/10 hover:bg-white/10 transition group"
-                    >
-                      <div className="flex justify-between items-start">
-                        <div className="flex-1">
-                          <h4 className="font-semibold text-white">{transaction.itemName}</h4>
-                          <div className="flex items-center gap-3 mt-1">
-                            <span className="text-purple-300 text-sm">
-                              {new Date(transaction.date).toLocaleDateString("en-GB")}
-                            </span>
-                            {transaction.quantity && (
-                              <span className="text-blue-300 text-sm">
-                                ✨ {transaction.quantity} {transaction.quantity >= 1 ? "pcs" : "kg"}
-                              </span>
-                            )}
-                            <span className="text-white/50 text-sm">
-                              × {formatCurrency(transaction.cost)}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-rose-400 font-bold text-lg">
-                            -{formatCurrency(transaction.total)}
-                          </span>
-                          <button
-                            onClick={() => removeTransaction(transaction)}
-                            className="p-2 rounded-lg bg-rose-500/20 text-rose-400 hover:bg-rose-500 hover:text-white transition opacity-0 group-hover:opacity-100"
-                            title="Remove transaction"
-                          >
-                            🗑️
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                  {transactions.length > 10 && (
-                    <p className="text-center text-white/50 text-sm py-2">
-                      +{transactions.length - 10} more transactions
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
           </div>
         )}
 
@@ -745,7 +693,7 @@ export default function ExpenseTracker() {
                   </tr>
                 </thead>
                 <tbody>
-                  {transactions.map((transaction) => (
+                  {sortedTransactions.map((transaction) => (
                     <tr
                       key={transaction.id}
                       className="border-b border-white/5 hover:bg-white/5 group"
