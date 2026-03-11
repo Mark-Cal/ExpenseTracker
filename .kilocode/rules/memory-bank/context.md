@@ -1,10 +1,10 @@
-# Active Context: Next.js Starter Template
+# Active Context: Expense Tracker App
 
 ## Current State
 
-**Template Status**: ✅ Ready for development
+**App Status**: ✅ Expense Tracker with wallet management
 
-The template is a clean Next.js 16 starter with TypeScript and Tailwind CSS 4. It's ready for AI-assisted expansion to build any type of application.
+This is a fully functional Expense Tracker application with wallet management for Egyptian currency.
 
 ## Recently Completed
 
@@ -14,15 +14,37 @@ The template is a clean Next.js 16 starter with TypeScript and Tailwind CSS 4. I
 - [x] ESLint configuration
 - [x] Memory bank documentation
 - [x] Recipe system for common features
+- [x] **Expense Tracker App** - Full wallet and expense tracking functionality
 
 ## Current Structure
 
 | File/Directory | Purpose | Status |
 |----------------|---------|--------|
-| `src/app/page.tsx` | Home page | ✅ Ready |
+| `src/app/page.tsx` | Expense Tracker main page | ✅ Complete |
 | `src/app/layout.tsx` | Root layout | ✅ Ready |
 | `src/app/globals.css` | Global styles | ✅ Ready |
 | `.kilocode/` | AI context & recipes | ✅ Ready |
+
+## Expense Tracker Features
+
+### Wallet Management
+- All Egyptian currency denominations: 25 Pt, 50 Pt, 100 Pt (coins), 1 EGP, 5 EGP, 10 EGP, 20 EGP, 50 EGP, 100 EGP, 200 EGP (paper)
+- Add/remove money with +/- buttons
+- Quick add buttons for common amounts
+- Auto-calculation of total wallet value
+
+### Expense Tracking
+- Add expenses with item name (required)
+- Item name autocomplete from history
+- Quantity field (optional - for grams/kg)
+- Cost per item (required)
+- Date selection
+- Auto-subtract from wallet when expense is added
+
+### Transaction History
+- Shows: Date, Item Name, Quantity, Cost, Total
+- Persistent storage in localStorage
+- Total spent calculation
 
 ## Current Focus
 
