@@ -18,6 +18,9 @@ This is a fully functional Expense Tracker application with wallet management fo
 - [x] **GUI Redesign** - Modern dark theme with purple gradient, tab navigation
 - [x] **Smart Wallet Calculations** - Properly breaks down large bills when spending (e.g., 200 EGP → give 20, get 3 change)
 - [x] **Remove Transactions** - Delete any transaction and money returns to wallet
+- [x] **View Wallet Modal** - Popup showing detailed wallet inventory
+- [x] **Add Cash Modal** - Popup for adding custom cash amounts
+- [x] **Clear All Data** - Button to reset wallet and transactions
 
 ## Current Structure
 
