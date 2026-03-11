@@ -21,6 +21,8 @@ This is a fully functional Expense Tracker application with wallet management fo
 - [x] **View Wallet Modal** - Popup showing detailed wallet inventory
 - [x] **Add Cash Modal** - Popup for adding custom cash amounts
 - [x] **Clear All Data** - Button to reset wallet and transactions
+- [x] **Fix Currency Display** - Fixed 50 Pt and 100 Pt not showing by using unique IDs instead of value-based lookup
+- [x] **Update Currency Images** - Updated to use Wikimedia URLs for 50 Pt and 1 EGP coin
 
 ## Current Structure
 
