@@ -400,39 +400,37 @@ export default function ExpenseTracker() {
         </div>
       </div>
 
-      {/* Custom Amount Button */}
-      <div className="max-w-6xl mx-auto px-4 pb-4">
-        <button
-          onClick={() => setShowAddCashModal(true)}
-          className="px-4 py-2 bg-violet-600 hover:bg-violet-500 text-white text-sm rounded-lg transition-colors"
-        >
-          + Custom Amount
-        </button>
-      </div>
-
       {/* Main Content */}
       <div className="max-w-6xl mx-auto px-4 pb-8">
         {/* Tab Navigation */}
-        <div className="flex gap-2 mb-6">
+        <div className="flex justify-between items-center gap-2 mb-6">
+          <div className="flex gap-2">
+            <button
+              onClick={() => setActiveTab("wallet")}
+              className={`px-6 py-3 rounded-xl font-semibold transition-all ${
+                activeTab === "wallet"
+                  ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-500/25"
+                  : "bg-white/10 text-white/70 hover:bg-white/20"
+              }`}
+            >
+              👛 Wallet
+            </button>
+            <button
+              onClick={() => setActiveTab("expense")}
+              className={`px-6 py-3 rounded-xl font-semibold transition-all ${
+                activeTab === "expense"
+                  ? "bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-lg shadow-rose-500/25"
+                  : "bg-white/10 text-white/70 hover:bg-white/20"
+              }`}
+            >
+              💸 Add Expense
+            </button>
+          </div>
           <button
-            onClick={() => setActiveTab("wallet")}
-            className={`px-6 py-3 rounded-xl font-semibold transition-all ${
-              activeTab === "wallet"
-                ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-500/25"
-                : "bg-white/10 text-white/70 hover:bg-white/20"
-            }`}
+            onClick={() => setShowAddCashModal(true)}
+            className="px-4 py-2 bg-violet-600 hover:bg-violet-500 text-white text-sm rounded-lg transition-colors"
           >
-            👛 Wallet
-          </button>
-          <button
-            onClick={() => setActiveTab("expense")}
-            className={`px-6 py-3 rounded-xl font-semibold transition-all ${
-              activeTab === "expense"
-                ? "bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-lg shadow-rose-500/25"
-                : "bg-white/10 text-white/70 hover:bg-white/20"
-            }`}
-          >
-            💸 Add Expense
+            + Custom Amount
           </button>
         </div>
 
