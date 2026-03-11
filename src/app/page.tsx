@@ -217,26 +217,76 @@ export default function ExpenseTracker() {
     setDate(new Date().toISOString().split("T")[0]);
   };
 
-  // Subtract money from wallet
+  // Subtract money from wallet with proper bill breakdown
   const subtractFromWallet = (amount: number) => {
     let remaining = amount;
     const newWallet = [...wallet];
 
-    for (let i = newWallet.length - 1; i >= 0 && remaining > 0; i--) {
-      const item = newWallet[i];
-      const itemValue = item.denomination * item.count;
+    // Sort denominations from largest to smallest for optimal bill selection
+    const sortedDenoms = [...newWallet].sort((a, b) => b.denomination - a.denomination);
 
-      if (itemValue <= remaining) {
-        remaining -= itemValue;
-        item.count = 0;
-      } else {
-        const needed = Math.ceil(remaining / item.denomination);
-        item.count -= needed;
-        remaining = 0;
+    // Find bills/coins to give (should sum to >= amount)
+    let paymentTotal = 0;
+    const paymentBreakdown: { denomination: number; count: number }[] = [];
+
+    for (const denom of sortedDenoms) {
+      const walletItem = newWallet.find((w) => w.denomination === denom.denomination);
+      if (!walletItem || walletItem.count === 0) continue;
+
+      if (paymentTotal < remaining) {
+        const needed = Math.ceil((remaining - paymentTotal) / denom.denomination);
+        const available = walletItem.count;
+        const toUse = Math.min(needed, available);
+
+        if (toUse > 0) {
+          paymentBreakdown.push({ denomination: denom.denomination, count: toUse });
+          paymentTotal += denom.denomination * toUse;
+        }
+      }
+    }
+
+    if (paymentTotal < remaining) {
+      alert("Not enough valid bills/coins to make this payment!");
+      return;
+    }
+
+    // Subtract the payment bills from wallet
+    for (const payment of paymentBreakdown) {
+      const walletItem = newWallet.find((w) => w.denomination === payment.denomination);
+      if (walletItem) {
+        walletItem.count -= payment.count;
+      }
+    }
+
+    // Add change back to wallet
+    const change = paymentTotal - remaining;
+    if (change > 0) {
+      let changeRemaining = change;
+      const changeDenoms = sortedDenoms.filter(d => d.denomination <= change);
+
+      for (const denom of changeDenoms) {
+        if (changeRemaining <= 0) break;
+        const count = Math.floor(changeRemaining / denom.denomination);
+        if (count > 0) {
+          const walletItem = newWallet.find((w) => w.denomination === denom.denomination);
+          if (walletItem) {
+            walletItem.count += count;
+            changeRemaining -= denom.denomination * count;
+          }
+        }
       }
     }
 
     setWallet(newWallet);
+  };
+
+  // Remove transaction and add money back to wallet
+  const removeTransaction = (transaction: Transaction) => {
+    // Add the money back to wallet
+    addToWallet(transaction.total);
+
+    // Remove the transaction
+    setTransactions((prev) => prev.filter((t) => t.id !== transaction.id));
   };
 
   // Add money to wallet
@@ -577,10 +627,10 @@ export default function ExpenseTracker() {
                   {transactions.slice(0, 10).map((transaction) => (
                     <div
                       key={transaction.id}
-                      className="bg-white/5 rounded-xl p-4 border border-white/10 hover:bg-white/10 transition"
+                      className="bg-white/5 rounded-xl p-4 border border-white/10 hover:bg-white/10 transition group"
                     >
                       <div className="flex justify-between items-start">
-                        <div>
+                        <div className="flex-1">
                           <h4 className="font-semibold text-white">{transaction.itemName}</h4>
                           <div className="flex items-center gap-3 mt-1">
                             <span className="text-purple-300 text-sm">
@@ -596,9 +646,18 @@ export default function ExpenseTracker() {
                             </span>
                           </div>
                         </div>
-                        <span className="text-rose-400 font-bold text-lg">
-                          -{formatCurrency(transaction.total)}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-rose-400 font-bold text-lg">
+                            -{formatCurrency(transaction.total)}
+                          </span>
+                          <button
+                            onClick={() => removeTransaction(transaction)}
+                            className="p-2 rounded-lg bg-rose-500/20 text-rose-400 hover:bg-rose-500 hover:text-white transition opacity-0 group-hover:opacity-100"
+                            title="Remove transaction"
+                          >
+                            🗑️
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -636,13 +695,14 @@ export default function ExpenseTracker() {
                     <th className="px-4 py-3 text-left text-sm font-semibold text-purple-200">Qty</th>
                     <th className="px-4 py-3 text-right text-sm font-semibold text-purple-200">Cost</th>
                     <th className="px-4 py-3 text-right text-sm font-semibold text-purple-200">Total</th>
+                    <th className="px-4 py-3 text-center text-sm font-semibold text-purple-200"></th>
                   </tr>
                 </thead>
                 <tbody>
                   {transactions.map((transaction) => (
                     <tr
                       key={transaction.id}
-                      className="border-b border-white/5 hover:bg-white/5"
+                      className="border-b border-white/5 hover:bg-white/5 group"
                     >
                       <td className="px-4 py-3 text-white/70">
                         {new Date(transaction.date).toLocaleDateString("en-GB", {
@@ -662,6 +722,15 @@ export default function ExpenseTracker() {
                       </td>
                       <td className="px-4 py-3 text-right font-bold text-rose-400">
                         -{formatCurrency(transaction.total)}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <button
+                          onClick={() => removeTransaction(transaction)}
+                          className="p-2 rounded-lg bg-rose-500/20 text-rose-400 hover:bg-rose-500 hover:text-white transition opacity-0 group-hover:opacity-100"
+                          title="Remove transaction"
+                        >
+                          🗑️
+                        </button>
                       </td>
                     </tr>
                   ))}
