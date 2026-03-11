@@ -16,6 +16,8 @@ This is a fully functional Expense Tracker application with wallet management fo
 - [x] Recipe system for common features
 - [x] **Expense Tracker App** - Full wallet and expense tracking functionality
 - [x] **GUI Redesign** - Modern dark theme with purple gradient, tab navigation
+- [x] **Smart Wallet Calculations** - Properly breaks down large bills when spending (e.g., 200 EGP → give 20, get 3 change)
+- [x] **Remove Transactions** - Delete any transaction and money returns to wallet
 
 ## Current Structure
 
