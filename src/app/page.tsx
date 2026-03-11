@@ -464,7 +464,7 @@ export default function ExpenseTracker() {
             {/* Coins Section */}
             <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/10">
               <div className="flex items-center gap-2 mb-4">
-                <span className="text-2xl">🪙</span>
+                <span className="text-2xl">💎</span>
                 <h2 className="text-xl font-bold text-white">Coins</h2>
               </div>
               <div className="grid grid-cols-3 gap-3">
@@ -509,7 +509,7 @@ export default function ExpenseTracker() {
             {/* Paper Money Section */}
             <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/10">
               <div className="flex items-center gap-2 mb-4">
-                <span className="text-2xl">📝</span>
+                <span className="text-2xl">💵</span>
                 <h2 className="text-xl font-bold text-white">Paper Money</h2>
               </div>
               <div className="grid grid-cols-3 gap-3">
