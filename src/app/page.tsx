@@ -38,6 +38,11 @@ const DENOMINATIONS: Denomination[] = [
   { id: "200egp", value: 200, label: "200 EGP", type: "paper", emoji: "💵" },
 ];
 
+// Helper function to get denomination info by id
+const getDenominationInfo = (id: string): Denomination | undefined => {
+  return DENOMINATIONS.find((d) => d.id === id);
+};
+
 // Initialize wallet from localStorage or default
 const initializeWallet = (): WalletItem[] => {
   if (typeof window === "undefined") {
@@ -336,11 +341,6 @@ export default function ExpenseTracker() {
     }
 
     setWallet(newWallet);
-  };
-
-  // Get denomination info by id
-  const getDenominationInfo = (id: string) => {
-    return DENOMINATIONS.find((d) => d.id === id);
   };
 
   // Sort transactions by date descending (most recent first)
