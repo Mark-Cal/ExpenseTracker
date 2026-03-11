@@ -517,27 +517,7 @@ export default function ExpenseTracker() {
               </div>
             </div>
 
-            {/* Quick Add */}
-            <div className="lg:col-span-2 bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/10">
-              <h3 className="text-lg font-semibold text-white mb-4">⚡ Quick Add Money</h3>
-              <div className="flex flex-wrap gap-3">
-                {[1, 5, 10, 20, 50, 100, 200].map((amount) => (
-                  <button
-                    key={amount}
-                    onClick={() => addToWallet(amount)}
-                    className="px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl font-semibold hover:from-emerald-400 hover:to-teal-400 transition-all hover:scale-105 shadow-lg shadow-emerald-500/25"
-                  >
-                    +{amount} EGP
-                  </button>
-                ))}
-                <button
-                  onClick={() => setShowAddCashModal(true)}
-                  className="px-5 py-2.5 bg-gradient-to-r from-violet-500 to-purple-500 text-white rounded-xl font-semibold hover:from-violet-400 hover:to-purple-400 transition-all hover:scale-105 shadow-lg shadow-violet-500/25"
-                >
-                  + Custom Amount
-                </button>
-              </div>
-            </div>
+
           </div>
         )}
 
@@ -663,6 +643,12 @@ export default function ExpenseTracker() {
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-xl font-bold text-white">📊 All Transactions</h2>
             <div className="flex items-center gap-3">
+              <button
+                onClick={() => setShowAddCashModal(true)}
+                className="px-4 py-1.5 bg-emerald-500/20 text-emerald-300 rounded-lg text-sm font-medium hover:bg-emerald-500 hover:text-white transition"
+              >
+                ➕ Custom Amount
+              </button>
               <span className="px-3 py-1 bg-violet-500/30 text-violet-200 rounded-full text-sm">
                 {transactions.length} total
               </span>
