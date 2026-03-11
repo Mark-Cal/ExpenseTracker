@@ -8,7 +8,7 @@ interface Denomination {
   value: number;
   label: string;
   type: "coin" | "paper";
-  image?: string;
+  emoji: string;
 }
 
 interface WalletItem {
@@ -26,16 +26,16 @@ interface Transaction {
 }
 
 const DENOMINATIONS: Denomination[] = [
-  { id: "25pt", value: 0.25, label: "25 Pt", type: "coin", image: "https://i.ucoin.net/coin/29/432/29432177-2/egypt-25-piastres-2011.jpg" },
-  { id: "50pt", value: 0.5, label: "50 Pt", type: "coin", image: "https://upload.wikimedia.org/wikipedia/commons/6/62/50_Egyptian_piastres_reverse.jpg" },
-  { id: "1egp-coin", value: 1, label: "1 EGP", type: "coin", image: "https://upload.wikimedia.org/wikipedia/commons/7/7a/100_EPT_reverse.JPG" },
-  { id: "1egp-paper", value: 1, label: "1 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/1_Egyptian_Pound_Backside.jpg/1280px-1_Egyptian_Pound_Backside.jpg" },
-  { id: "5egp", value: 5, label: "5 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/5_EGP_reverse_2011-5-19.jpg/500px-5_EGP_reverse_2011-5-19.jpg" },
-  { id: "10egp", value: 10, label: "10 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/10_EGP_2022_Polymer_-_observe.jpg/500px-10_EGP_2022_Polymer_-_observe.jpg" },
-  { id: "20egp", value: 20, label: "20 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/20_EGP_2022_Polymer_-_rear.jpg/500px-20_EGP_2022_Polymer_-_rear.jpg" },
-  { id: "50egp", value: 50, label: "50 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/EGP_50_Pounds_Dec_2001_%28Back%29.jpg/500px-EGP_50_Pounds_Dec_2001_%28Back%29.jpg" },
-  { id: "100egp", value: 100, label: "100 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/100_EGP_reverse_2014-1-26.jpg/500px-100_EGP_reverse_2014-1-26.jpg" },
-  { id: "200egp", value: 200, label: "200 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/EGP_200_Pounds_Apr_2007_%28Back%29.jpg/500px-EGP_200_Pounds_Apr_2007_%28Back%29.jpg" },
+  { id: "25pt", value: 0.25, label: "25 Pt", type: "coin", emoji: "💎" },
+  { id: "50pt", value: 0.5, label: "50 Pt", type: "coin", emoji: "💎" },
+  { id: "1egp-coin", value: 1, label: "1 EGP", type: "coin", emoji: "💎" },
+  { id: "1egp-paper", value: 1, label: "1 EGP", type: "paper", emoji: "💵" },
+  { id: "5egp", value: 5, label: "5 EGP", type: "paper", emoji: "💵" },
+  { id: "10egp", value: 10, label: "10 EGP", type: "paper", emoji: "💵" },
+  { id: "20egp", value: 20, label: "20 EGP", type: "paper", emoji: "💵" },
+  { id: "50egp", value: 50, label: "50 EGP", type: "paper", emoji: "💵" },
+  { id: "100egp", value: 100, label: "100 EGP", type: "paper", emoji: "💵" },
+  { id: "200egp", value: 200, label: "200 EGP", type: "paper", emoji: "💵" },
 ];
 
 // Initialize wallet from localStorage or default
@@ -778,13 +778,9 @@ export default function ExpenseTracker() {
                         key={item.id}
                         className={`bg-white/5 rounded-xl p-3 border ${item.count > 0 ? "border-emerald-500/30" : "border-white/10"}`}
                       >
-                        {denomInfo?.image && (
-                          <div className="mb-2">
-                            <img 
-                              src={denomInfo.image} 
-                              alt={denomInfo.label}
-                              className="w-full h-16 object-contain rounded-lg"
-                            />
+                        {denomInfo?.emoji && (
+                          <div className="mb-2 text-4xl flex items-center justify-center">
+                            {denomInfo.emoji}
                           </div>
                         )}
                         <div className="flex items-center justify-between">
@@ -814,13 +810,9 @@ export default function ExpenseTracker() {
                         key={item.id}
                         className={`bg-white/5 rounded-xl p-3 border ${item.count > 0 ? "border-amber-500/30" : "border-white/10"}`}
                       >
-                        {denomInfo?.image && (
-                          <div className="mb-2">
-                            <img 
-                              src={denomInfo.image} 
-                              alt={denomInfo.label}
-                              className="w-full h-16 object-contain rounded-lg"
-                            />
+                        {denomInfo?.emoji && (
+                          <div className="mb-2 text-4xl flex items-center justify-center">
+                            {denomInfo.emoji}
                           </div>
                         )}
                         <div className="flex items-center justify-between">
