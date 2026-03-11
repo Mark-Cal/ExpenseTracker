@@ -394,20 +394,20 @@ export default function ExpenseTracker() {
             <p className="text-2xl font-bold text-rose-400">{formatCurrency(totalSpent)}</p>
           </div>
           <div className="flex-1 bg-gradient-to-r from-violet-500/20 to-violet-600/20 backdrop-blur-sm rounded-xl p-4 border border-violet-500/30">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-violet-200 text-xs uppercase tracking-wider">Transactions</p>
-                <p className="text-2xl font-bold text-violet-400">{transactions.length}</p>
-              </div>
-              <button
-                onClick={() => setShowAddCashModal(true)}
-                className="px-3 py-1.5 bg-violet-600 hover:bg-violet-500 text-white text-sm rounded-lg transition-colors"
-              >
-                + Custom Amount
-              </button>
-            </div>
+            <p className="text-violet-200 text-xs uppercase tracking-wider">Transactions</p>
+            <p className="text-2xl font-bold text-violet-400">{transactions.length}</p>
           </div>
         </div>
+      </div>
+
+      {/* Custom Amount Button */}
+      <div className="max-w-6xl mx-auto px-4 pb-4">
+        <button
+          onClick={() => setShowAddCashModal(true)}
+          className="px-4 py-2 bg-violet-600 hover:bg-violet-500 text-white text-sm rounded-lg transition-colors"
+        >
+          + Custom Amount
+        </button>
       </div>
 
       {/* Main Content */}
