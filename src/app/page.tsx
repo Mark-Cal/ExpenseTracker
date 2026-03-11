@@ -104,6 +104,11 @@ export default function ExpenseTracker() {
   // Active tab state
   const [activeTab, setActiveTab] = useState<"wallet" | "expense">("wallet");
 
+  // Modal state
+  const [showWalletModal, setShowWalletModal] = useState(false);
+  const [showAddCashModal, setShowAddCashModal] = useState(false);
+  const [addCashAmount, setAddCashAmount] = useState("");
+
   // Initialize idCounter based on existing transactions
   useEffect(() => {
     if (transactions.length > 0) {
@@ -322,6 +327,25 @@ export default function ExpenseTracker() {
   // Calculate preview total
   const previewTotal = quantity && cost ? parseFloat(quantity) * parseFloat(cost) : 0;
 
+  // Clear all data
+  const clearAllData = () => {
+    if (confirm("Are you sure you want to clear all data? This will reset your wallet and transaction history.")) {
+      setWallet(DENOMINATIONS.map((d) => ({ denomination: d.value, count: 0 })));
+      setTransactions([]);
+      setItemNames([]);
+    }
+  };
+
+  // Add cash with custom amount
+  const handleAddCash = () => {
+    const amount = parseFloat(addCashAmount);
+    if (amount > 0) {
+      addToWallet(amount);
+      setAddCashAmount("");
+      setShowAddCashModal(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
       {/* Header */}
@@ -337,9 +361,17 @@ export default function ExpenseTracker() {
                 <p className="text-purple-200 text-sm">Track your Egyptian pounds</p>
               </div>
             </div>
-            <div className="text-right">
-              <p className="text-purple-200 text-xs uppercase tracking-wider">Total Balance</p>
-              <p className="text-3xl font-bold text-emerald-400">{formatCurrency(totalAmount)}</p>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setShowWalletModal(true)}
+                className="px-4 py-2 bg-white/10 text-white rounded-lg font-medium hover:bg-white/20 transition flex items-center gap-2"
+              >
+                👛 View Wallet
+              </button>
+              <div className="text-right">
+                <p className="text-purple-200 text-xs uppercase tracking-wider">Total Balance</p>
+                <p className="text-3xl font-bold text-emerald-400">{formatCurrency(totalAmount)}</p>
+              </div>
             </div>
           </div>
         </div>
@@ -493,6 +525,12 @@ export default function ExpenseTracker() {
                     +{amount} EGP
                   </button>
                 ))}
+                <button
+                  onClick={() => setShowAddCashModal(true)}
+                  className="px-5 py-2.5 bg-gradient-to-r from-violet-500 to-purple-500 text-white rounded-xl font-semibold hover:from-violet-400 hover:to-purple-400 transition-all hover:scale-105 shadow-lg shadow-violet-500/25"
+                >
+                  + Custom Amount
+                </button>
               </div>
             </div>
           </div>
@@ -673,12 +711,20 @@ export default function ExpenseTracker() {
         )}
 
         {/* Full Transaction History (always visible below on mobile) */}
-        <div className="mt-8 bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/10">
+        <div className="mt-6 bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/10">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-xl font-bold text-white">📊 All Transactions</h2>
-            <span className="px-3 py-1 bg-violet-500/30 text-violet-200 rounded-full text-sm">
-              {transactions.length} total
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="px-3 py-1 bg-violet-500/30 text-violet-200 rounded-full text-sm">
+                {transactions.length} total
+              </span>
+              <button
+                onClick={clearAllData}
+                className="px-4 py-1.5 bg-rose-500/20 text-rose-300 rounded-lg text-sm font-medium hover:bg-rose-500 hover:text-white transition"
+              >
+                🗑️ Clear All
+              </button>
+            </div>
           </div>
 
           {transactions.length === 0 ? (
@@ -740,6 +786,124 @@ export default function ExpenseTracker() {
           )}
         </div>
       </div>
+
+      {/* View Wallet Modal */}
+      {showWalletModal && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-6 max-w-md w-full max-h-[80vh] overflow-y-auto border border-white/10">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-bold text-white">👛 Wallet Inventory</h2>
+              <button
+                onClick={() => setShowWalletModal(false)}
+                className="p-2 hover:bg-white/10 rounded-lg transition"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="space-y-4">
+              {/* Paper Money */}
+              <div>
+                <h3 className="text-lg font-semibold text-emerald-300 mb-3">📝 Paper Money</h3>
+                <div className="grid grid-cols-2 gap-3">
+                  {wallet.filter((w) => {
+                    const info = getDenominationInfo(w.denomination);
+                    return info?.type === "paper";
+                  }).map((item) => {
+                    const denomInfo = getDenominationInfo(item.denomination);
+                    return (
+                      <div
+                        key={item.denomination}
+                        className={`bg-white/5 rounded-xl p-4 border ${item.count > 0 ? "border-emerald-500/30" : "border-white/10"}`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-emerald-300 font-bold">{denomInfo?.label}</span>
+                          <span className="text-white font-semibold">× {item.count}</span>
+                        </div>
+                        <div className="text-emerald-200/70 text-sm mt-1">
+                          = {formatCurrency(item.denomination * item.count)}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              {/* Coins */}
+              <div>
+                <h3 className="text-lg font-semibold text-amber-300 mb-3">🪙 Coins</h3>
+                <div className="grid grid-cols-2 gap-3">
+                  {wallet.filter((w) => {
+                    const info = getDenominationInfo(w.denomination);
+                    return info?.type === "coin";
+                  }).map((item) => {
+                    const denomInfo = getDenominationInfo(item.denomination);
+                    return (
+                      <div
+                        key={item.denomination}
+                        className={`bg-white/5 rounded-xl p-4 border ${item.count > 0 ? "border-amber-500/30" : "border-white/10"}`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-amber-300 font-bold">{denomInfo?.label}</span>
+                          <span className="text-white font-semibold">× {item.count}</span>
+                        </div>
+                        <div className="text-amber-200/70 text-sm mt-1">
+                          = {formatCurrency(item.denomination * item.count)}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+            <div className="mt-6 pt-4 border-t border-white/10">
+              <div className="flex justify-between items-center">
+                <span className="text-white/70">Total:</span>
+                <span className="text-2xl font-bold text-emerald-400">{formatCurrency(totalAmount)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add Cash Modal */}
+      {showAddCashModal && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-6 max-w-sm w-full border border-white/10">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-bold text-white">➕ Add Cash</h2>
+              <button
+                onClick={() => setShowAddCashModal(false)}
+                className="p-2 hover:bg-white/10 rounded-lg transition"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-purple-200 mb-2">
+                  Amount (EGP)
+                </label>
+                <input
+                  type="number"
+                  value={addCashAmount}
+                  onChange={(e) => setAddCashAmount(e.target.value)}
+                  placeholder="Enter amount"
+                  step="0.01"
+                  min="0"
+                  className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                  autoFocus
+                />
+              </div>
+              <button
+                onClick={handleAddCash}
+                disabled={!addCashAmount || parseFloat(addCashAmount) <= 0}
+                className="w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl font-bold hover:from-emerald-400 hover:to-teal-400 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Add Cash
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
