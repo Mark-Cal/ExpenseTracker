@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 
 // Types
 interface Denomination {
+  id: string;
   value: number;
   label: string;
   type: "coin" | "paper";
@@ -11,7 +12,7 @@ interface Denomination {
 }
 
 interface WalletItem {
-  denomination: number;
+  id: string;
   count: number;
 }
 
@@ -25,28 +26,40 @@ interface Transaction {
 }
 
 const DENOMINATIONS: Denomination[] = [
-  { value: 0.25, label: "25 Pt", type: "coin", image: "https://i.ucoin.net/coin/29/432/29432177-2/egypt-25-piastres-2011.jpg" },
-  { value: 0.5, label: "50 Pt", type: "coin", image: "https://i.ucoin.net/coin/29/435/29432178-2/egypt-50-piastres-2011.jpg" },
-  { value: 1, label: "100 Pt", type: "coin", image: "https://i.ucoin.net/coin/29/437/29432179-2/egypt-100-piastres-2011.jpg" },
-  { value: 1, label: "1 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/1_Egyptian_Pound_Backside.jpg/1280px-1_Egyptian_Pound_Backside.jpg" },
-  { value: 5, label: "5 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/5_EGP_reverse_2011-5-19.jpg/500px-5_EGP_reverse_2011-5-19.jpg" },
-  { value: 10, label: "10 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/10_EGP_2022_Polymer_-_observe.jpg/500px-10_EGP_2022_Polymer_-_observe.jpg" },
-  { value: 20, label: "20 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/20_EGP_2022_Polymer_-_rear.jpg/500px-20_EGP_2022_Polymer_-_rear.jpg" },
-  { value: 50, label: "50 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/EGP_50_Pounds_Dec_2001_%28Back%29.jpg/500px-EGP_50_Pounds_Dec_2001_%28Back%29.jpg" },
-  { value: 100, label: "100 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/100_EGP_reverse_2014-1-26.jpg/500px-100_EGP_reverse_2014-1-26.jpg" },
-  { value: 200, label: "200 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/EGP_200_Pounds_Apr_2007_%28Back%29.jpg/500px-EGP_200_Pounds_Apr_2007_%28Back%29.jpg" },
+  { id: "25pt", value: 0.25, label: "25 Pt", type: "coin", image: "https://i.ucoin.net/coin/29/432/29432177-2/egypt-25-piastres-2011.jpg" },
+  { id: "50pt", value: 0.5, label: "50 Pt", type: "coin", image: "https://i.ucoin.net/coin/29/435/29432178-2/egypt-50-piastres-2011.jpg" },
+  { id: "1egp-coin", value: 1, label: "1 EGP", type: "coin", image: "https://i.ucoin.net/coin/29/437/29432179-2/egypt-100-piastres-2011.jpg" },
+  { id: "1egp-paper", value: 1, label: "1 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/1_Egyptian_Pound_Backside.jpg/1280px-1_Egyptian_Pound_Backside.jpg" },
+  { id: "5egp", value: 5, label: "5 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/5_EGP_reverse_2011-5-19.jpg/500px-5_EGP_reverse_2011-5-19.jpg" },
+  { id: "10egp", value: 10, label: "10 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/10_EGP_2022_Polymer_-_observe.jpg/500px-10_EGP_2022_Polymer_-_observe.jpg" },
+  { id: "20egp", value: 20, label: "20 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/20_EGP_2022_Polymer_-_rear.jpg/500px-20_EGP_2022_Polymer_-_rear.jpg" },
+  { id: "50egp", value: 50, label: "50 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/EGP_50_Pounds_Dec_2001_%28Back%29.jpg/500px-EGP_50_Pounds_Dec_2001_%28Back%29.jpg" },
+  { id: "100egp", value: 100, label: "100 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/100_EGP_reverse_2014-1-26.jpg/500px-100_EGP_reverse_2014-1-26.jpg" },
+  { id: "200egp", value: 200, label: "200 EGP", type: "paper", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/EGP_200_Pounds_Apr_2007_%28Back%29.jpg/500px-EGP_200_Pounds_Apr_2007_%28Back%29.jpg" },
 ];
 
 // Initialize wallet from localStorage or default
 const initializeWallet = (): WalletItem[] => {
   if (typeof window === "undefined") {
-    return DENOMINATIONS.map((d) => ({ denomination: d.value, count: 0 }));
+    return DENOMINATIONS.map((d) => ({ id: d.id, count: 0 }));
   }
   try {
     const saved = localStorage.getItem("wallet");
-    return saved ? JSON.parse(saved) : DENOMINATIONS.map((d) => ({ denomination: d.value, count: 0 }));
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      // Check if old format (using denomination: number)
+      if (parsed.length > 0 && "denomination" in parsed[0]) {
+        // Migrate old format to new format
+        return DENOMINATIONS.map((d) => {
+          const oldItem = parsed.find((p: any) => p.denomination === d.value);
+          return { id: d.id, count: oldItem?.count || 0 };
+        });
+      }
+      return parsed;
+    }
+    return DENOMINATIONS.map((d) => ({ id: d.id, count: 0 }));
   } catch {
-    return DENOMINATIONS.map((d) => ({ denomination: d.value, count: 0 }));
+    return DENOMINATIONS.map((d) => ({ id: d.id, count: 0 }));
   }
 };
 
@@ -148,16 +161,19 @@ export default function ExpenseTracker() {
   }, []);
 
   // Calculate total wallet amount
-  const totalAmount = wallet.reduce((sum, item) => sum + item.denomination * item.count, 0);
+  const totalAmount = wallet.reduce((sum, item) => {
+    const info = getDenominationInfo(item.id);
+    return sum + (info?.value || 0) * item.count;
+  }, 0);
 
   // Calculate total spent
   const totalSpent = transactions.reduce((sum, t) => sum + t.total, 0);
 
   // Handle wallet denomination change
-  const updateDenomination = (value: number, change: number) => {
+  const updateDenomination = (id: string, change: number) => {
     setWallet((prev) =>
       prev.map((item) =>
-        item.denomination === value
+        item.id === id
           ? { ...item, count: Math.max(0, item.count + change) }
           : item
       )
@@ -229,24 +245,27 @@ export default function ExpenseTracker() {
     const newWallet = [...wallet];
 
     // Sort denominations from largest to smallest for optimal bill selection
-    const sortedDenoms = [...newWallet].sort((a, b) => b.denomination - a.denomination);
+    const sortedDenoms = [...wallet].map(w => {
+      const info = getDenominationInfo(w.id);
+      return { id: w.id, value: info?.value || 0, count: w.count };
+    }).sort((a, b) => b.value - a.value);
 
     // Find bills/coins to give (should sum to >= amount)
     let paymentTotal = 0;
-    const paymentBreakdown: { denomination: number; count: number }[] = [];
+    const paymentBreakdown: { id: string; count: number }[] = [];
 
     for (const denom of sortedDenoms) {
-      const walletItem = newWallet.find((w) => w.denomination === denom.denomination);
+      const walletItem = newWallet.find((w) => w.id === denom.id);
       if (!walletItem || walletItem.count === 0) continue;
 
       if (paymentTotal < remaining) {
-        const needed = Math.ceil((remaining - paymentTotal) / denom.denomination);
+        const needed = Math.ceil((remaining - paymentTotal) / denom.value);
         const available = walletItem.count;
         const toUse = Math.min(needed, available);
 
         if (toUse > 0) {
-          paymentBreakdown.push({ denomination: denom.denomination, count: toUse });
-          paymentTotal += denom.denomination * toUse;
+          paymentBreakdown.push({ id: denom.id, count: toUse });
+          paymentTotal += denom.value * toUse;
         }
       }
     }
@@ -258,7 +277,7 @@ export default function ExpenseTracker() {
 
     // Subtract the payment bills from wallet
     for (const payment of paymentBreakdown) {
-      const walletItem = newWallet.find((w) => w.denomination === payment.denomination);
+      const walletItem = newWallet.find((w) => w.id === payment.id);
       if (walletItem) {
         walletItem.count -= payment.count;
       }
@@ -268,16 +287,16 @@ export default function ExpenseTracker() {
     const change = paymentTotal - remaining;
     if (change > 0) {
       let changeRemaining = change;
-      const changeDenoms = sortedDenoms.filter(d => d.denomination <= change);
+      const changeDenoms = sortedDenoms.filter(d => d.value <= change);
 
       for (const denom of changeDenoms) {
         if (changeRemaining <= 0) break;
-        const count = Math.floor(changeRemaining / denom.denomination);
+        const count = Math.floor(changeRemaining / denom.value);
         if (count > 0) {
-          const walletItem = newWallet.find((w) => w.denomination === denom.denomination);
+          const walletItem = newWallet.find((w) => w.id === denom.id);
           if (walletItem) {
             walletItem.count += count;
-            changeRemaining -= denom.denomination * count;
+            changeRemaining -= denom.value * count;
           }
         }
       }
@@ -297,17 +316,21 @@ export default function ExpenseTracker() {
 
   // Add money to wallet
   const addToWallet = (amount: number) => {
-    const sortedDenoms = [...wallet].sort((a, b) => b.denomination - a.denomination);
+    const sortedDenoms = [...wallet].map(w => {
+      const info = getDenominationInfo(w.id);
+      return { id: w.id, value: info?.value || 0, count: w.count };
+    }).sort((a, b) => b.value - a.value);
+    
     let remaining = amount;
     const newWallet = [...wallet];
 
     for (const denom of sortedDenoms) {
-      if (remaining >= denom.denomination) {
-        const count = Math.floor(remaining / denom.denomination);
-        const index = newWallet.findIndex((w) => w.denomination === denom.denomination);
+      if (remaining >= denom.value) {
+        const count = Math.floor(remaining / denom.value);
+        const index = newWallet.findIndex((w) => w.id === denom.id);
         if (index !== -1) {
           newWallet[index].count += count;
-          remaining %= denom.denomination;
+          remaining %= denom.value;
         }
       }
     }
@@ -315,9 +338,9 @@ export default function ExpenseTracker() {
     setWallet(newWallet);
   };
 
-  // Get denomination info
-  const getDenominationInfo = (value: number) => {
-    return DENOMINATIONS.find((d) => d.value === value);
+  // Get denomination info by id
+  const getDenominationInfo = (id: string) => {
+    return DENOMINATIONS.find((d) => d.id === id);
   };
 
   // Sort transactions by date descending (most recent first)
@@ -336,7 +359,7 @@ export default function ExpenseTracker() {
   // Clear all data
   const clearAllData = () => {
     if (confirm("Are you sure you want to clear all data? This will reset your wallet and transaction history.")) {
-      setWallet(DENOMINATIONS.map((d) => ({ denomination: d.value, count: 0 })));
+      setWallet(DENOMINATIONS.map((d) => ({ id: d.id, count: 0 })));
       setTransactions([]);
       setItemNames([]);
     }
@@ -446,13 +469,14 @@ export default function ExpenseTracker() {
               </div>
               <div className="grid grid-cols-3 gap-3">
                 {wallet.filter((w) => {
-                  const info = getDenominationInfo(w.denomination);
+                  const info = getDenominationInfo(w.id);
                   return info?.type === "coin";
                 }).map((item) => {
-                  const denomInfo = getDenominationInfo(item.denomination);
+                  const denomInfo = getDenominationInfo(item.id);
+                  const value = denomInfo?.value || 0;
                   return (
                     <div
-                      key={item.denomination}
+                      key={item.id}
                       className="bg-gradient-to-br from-amber-500/20 to-amber-600/20 rounded-xl p-3 border border-amber-500/30"
                     >
                       <div className="text-center mb-2">
@@ -460,21 +484,21 @@ export default function ExpenseTracker() {
                       </div>
                       <div className="flex items-center justify-center gap-2">
                         <button
-                          onClick={() => updateDenomination(item.denomination, -1)}
+                          onClick={() => updateDenomination(item.id, -1)}
                           className="w-8 h-8 rounded-full bg-rose-500/80 text-white font-bold hover:bg-rose-500 transition flex items-center justify-center"
                         >
                           −
                         </button>
                         <span className="w-8 text-center font-bold text-white text-lg">{item.count}</span>
                         <button
-                          onClick={() => updateDenomination(item.denomination, 1)}
+                          onClick={() => updateDenomination(item.id, 1)}
                           className="w-8 h-8 rounded-full bg-emerald-500/80 text-white font-bold hover:bg-emerald-500 transition flex items-center justify-center"
                         >
                           +
                         </button>
                       </div>
                       <div className="text-center text-xs text-amber-200/70 mt-1">
-                        {formatCurrency(item.denomination * item.count)}
+                        {formatCurrency(value * item.count)}
                       </div>
                     </div>
                   );
@@ -490,13 +514,14 @@ export default function ExpenseTracker() {
               </div>
               <div className="grid grid-cols-3 gap-3">
                 {wallet.filter((w) => {
-                  const info = getDenominationInfo(w.denomination);
+                  const info = getDenominationInfo(w.id);
                   return info?.type === "paper";
                 }).map((item) => {
-                  const denomInfo = getDenominationInfo(item.denomination);
+                  const denomInfo = getDenominationInfo(item.id);
+                  const value = denomInfo?.value || 0;
                   return (
                     <div
-                      key={item.denomination}
+                      key={item.id}
                       className="bg-gradient-to-br from-emerald-500/20 to-emerald-600/20 rounded-xl p-3 border border-emerald-500/30"
                     >
                       <div className="text-center mb-2">
@@ -504,21 +529,21 @@ export default function ExpenseTracker() {
                       </div>
                       <div className="flex items-center justify-center gap-2">
                         <button
-                          onClick={() => updateDenomination(item.denomination, -1)}
+                          onClick={() => updateDenomination(item.id, -1)}
                           className="w-8 h-8 rounded-full bg-rose-500/80 text-white font-bold hover:bg-rose-500 transition flex items-center justify-center"
                         >
                           −
                         </button>
                         <span className="w-8 text-center font-bold text-white text-lg">{item.count}</span>
                         <button
-                          onClick={() => updateDenomination(item.denomination, 1)}
+                          onClick={() => updateDenomination(item.id, 1)}
                           className="w-8 h-8 rounded-full bg-emerald-500/80 text-white font-bold hover:bg-emerald-500 transition flex items-center justify-center"
                         >
                           +
                         </button>
                       </div>
                       <div className="text-center text-xs text-emerald-200/70 mt-1">
-                        {formatCurrency(item.denomination * item.count)}
+                        {formatCurrency(value * item.count)}
                       </div>
                     </div>
                   );
@@ -743,13 +768,14 @@ export default function ExpenseTracker() {
                 <h3 className="text-lg font-semibold text-emerald-300 mb-3">📝 Paper Money</h3>
                 <div className="grid grid-cols-2 gap-3">
                   {wallet.filter((w) => {
-                    const info = getDenominationInfo(w.denomination);
+                    const info = getDenominationInfo(w.id);
                     return info?.type === "paper";
                   }).map((item) => {
-                    const denomInfo = getDenominationInfo(item.denomination);
+                    const denomInfo = getDenominationInfo(item.id);
+                    const value = denomInfo?.value || 0;
                     return (
                       <div
-                        key={item.denomination}
+                        key={item.id}
                         className={`bg-white/5 rounded-xl p-3 border ${item.count > 0 ? "border-emerald-500/30" : "border-white/10"}`}
                       >
                         {denomInfo?.image && (
@@ -766,7 +792,7 @@ export default function ExpenseTracker() {
                           <span className="text-white font-semibold">× {item.count}</span>
                         </div>
                         <div className="text-emerald-200/70 text-xs mt-1">
-                          = {formatCurrency(item.denomination * item.count)}
+                          = {formatCurrency(value * item.count)}
                         </div>
                       </div>
                     );
@@ -778,13 +804,14 @@ export default function ExpenseTracker() {
                 <h3 className="text-lg font-semibold text-amber-300 mb-3">🪙 Coins</h3>
                 <div className="grid grid-cols-2 gap-3">
                   {wallet.filter((w) => {
-                    const info = getDenominationInfo(w.denomination);
+                    const info = getDenominationInfo(w.id);
                     return info?.type === "coin";
                   }).map((item) => {
-                    const denomInfo = getDenominationInfo(item.denomination);
+                    const denomInfo = getDenominationInfo(item.id);
+                    const value = denomInfo?.value || 0;
                     return (
                       <div
-                        key={item.denomination}
+                        key={item.id}
                         className={`bg-white/5 rounded-xl p-3 border ${item.count > 0 ? "border-amber-500/30" : "border-white/10"}`}
                       >
                         {denomInfo?.image && (
@@ -801,7 +828,7 @@ export default function ExpenseTracker() {
                           <span className="text-white font-semibold">× {item.count}</span>
                         </div>
                         <div className="text-amber-200/70 text-xs mt-1">
-                          = {formatCurrency(item.denomination * item.count)}
+                          = {formatCurrency(value * item.count)}
                         </div>
                       </div>
                     );
